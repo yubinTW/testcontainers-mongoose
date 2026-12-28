@@ -28,15 +28,16 @@
     "fix-prettier": "prettier --write \"./src/**/*.ts\""
   },
   "dependencies": {
-    "@testcontainers/mongodb": "^10.24.1",
-    "mongoose": "^8.13.2",
-    "testcontainers": "^10.24.1"
+    "@testcontainers/mongodb": "^10.28.0",
+    "mongoose": "^8.24.15",
+    "testcontainers": "^10.28.0"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",
-    "@vitest/coverage-v8": "^3.1.1",
+    "@vitest/coverage-v8": "^3.2.7",
     "prettier": "^3.5.3",
     "typescript": "^5.8.3",
-    "vitest": "^3.1.1"
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7"
   }
 }
