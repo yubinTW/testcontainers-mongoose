@@ -67,20 +67,27 @@ In case you want to connect the mongo by yourself
 
 using `startedMongoTestContainerOf`
 
-Get the mongo connection string by `.getUri()`
+Get the mongo connection string by `.getUri()`.
+
+### Cleanup and connection ownership
+
+- The cleanup helpers only act on a connected default Mongoose connection using a direct connection to the exact endpoint of the running test container. Use `mongoose.connect(container.getUri(), { directConnection: true })` when connecting manually.
+- `clearDatabase()` rejects if the default connection cannot be verified as belonging to the test container; it clears the registered Mongoose collections in the verified database.
+- `closeDatabase()` closes only a verified default connection and stops the container. It does not drop a database or disconnect unrelated Mongoose connections.
+- If you use `mongoose.createConnection()` or a separate MongoDB client, manage that connection and its data yourself, then call `stop()` to stop the container.
 
 Example
 
 ```typescript
 import { startedMongoTestContainerOf, StartedMongoTestContainer } from 'testcontainers-mongoose'
+import mongoose from 'mongoose'
 import { describe, beforeAll, afterAll, afterEach, it, expect } from 'vitest'
 
 describe('testcontainers-mongoose test', () => {
   let mongoTestContainer: StartedMongoTestContainer
   beforeAll(async () => {
     mongoTestContainer = await startedMongoTestContainerOf('harbor.yourcompany.com/mongo:4.4.4')
-    // connect to mongoTestContainer by yourself
-    // mongoTestContainer.getUri() is the connection string of the mongo container
+    await mongoose.connect(mongoTestContainer.getUri(), { directConnection: true })
   })
   afterAll(async () => {
     await mongoTestContainer.closeDatabase()
