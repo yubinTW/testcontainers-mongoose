@@ -28,9 +28,9 @@
     "fix-prettier": "prettier --write \"./src/**/*.ts\""
   },
   "dependencies": {
-    "@testcontainers/mongodb": "^10.28.0",
+    "@testcontainers/mongodb": "^12.2.4",
     "mongoose": "^8.24.15",
-    "testcontainers": "^10.28.0"
+    "testcontainers": "^12.2.4"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",
