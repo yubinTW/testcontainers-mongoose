@@ -5,6 +5,8 @@
   "compilerOptions": {
     "noEmit": true,
     "declaration": false,
+    "module": "ESNext",
+    "moduleResolution": "bundler",
     "lib": ["es2017", "DOM"]
   }
 }

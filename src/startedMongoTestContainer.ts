@@ -1,7 +1,7 @@
 import mongoose from 'mongoose'
 import { StartedTestContainer } from 'testcontainers'
 import { MongoDBContainer } from '@testcontainers/mongodb'
-import { clearOwnedDatabase, closeOwnedConnection } from './ownedConnection'
+import { clearOwnedDatabase, closeOwnedConnection } from './ownedConnection.js'
 
 export type StartedMongoTestContainer = {
   container: StartedTestContainer

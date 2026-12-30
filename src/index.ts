@@ -1,2 +1,2 @@
-export { StartedMongoTestContainer, startedMongoTestContainerOf } from './startedMongoTestContainer'
-export * from './testcontainers-mongoose'
+export { StartedMongoTestContainer, startedMongoTestContainerOf } from './startedMongoTestContainer.js'
+export * from './testcontainers-mongoose.js'

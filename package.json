@@ -2,8 +2,16 @@
   "name": "testcontainers-mongoose",
   "author": "Yubin, Hsu",
   "version": "4.2.4",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
+  "type": "commonjs",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
   "keywords": [
     "docker",
     "testcontainers",
@@ -24,10 +32,12 @@
   },
   "scripts": {
     "build": "tsc",
+    "prepack": "npm run build",
     "test": "vitest run --coverage",
+    "test:pack": "node scripts/smoke-pack.mjs",
     "fix-prettier": "prettier --write \"./src/**/*.ts\"",
     "lint": "eslint \"src/**/*.ts\" \"test/**/*.ts\" vitest.config.ts --max-warnings=0",
-    "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\" vitest.config.ts eslint.config.mjs tsconfig.check.json",
+    "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\" vitest.config.ts eslint.config.mjs tsconfig.check.json scripts/smoke-pack.mjs",
     "typecheck": "tsc --project tsconfig.check.json"
   },
   "dependencies": {

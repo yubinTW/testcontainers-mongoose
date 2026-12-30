@@ -25,6 +25,7 @@ npm run format:check
 npm run typecheck
 npm run build
 npm test
+npm run test:pack
 ```
 
 The integration tests require Docker. Type checking includes source, tests and Vitest configuration. ESLint 9 and typescript-eslint 8.52.0 are transitional choices to preserve older Node.js compatibility; the former is deprecated and newer typescript-eslint transitive dependencies require Node.js 20+. Revisit both when moving to v5 (coordinate with #46). At the time of this change, the runtime audit remains at 13 package-level findings and the full audit rises from 18 to 24 because six moderate findings are propagated from the existing minimatch advisory through the new development-only lint dependencies. No new high or critical package-level finding was reported. This is not a clean audit.
