@@ -19,6 +19,10 @@ if using mongoose `7.x` version
 npm i -D testcontainers-mongoose@2.2.2
 ```
 
+## Node.js support and development
+
+The v4.x CI matrix targets Node.js 18, 20, 22 and 24. See the [runtime support policy and quality gates](docs/support-policy.md) for current compatibility, proposed v5.0.0 requirements and local checks.
+
 ## Configuration
 
 [Reference](https://github.com/testcontainers/testcontainers-node#configuration)
