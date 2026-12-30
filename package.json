@@ -32,7 +32,7 @@
   },
   "dependencies": {
     "@testcontainers/mongodb": "^10.28.0",
-    "mongoose": "^8.24.15",
+    "mongoose": "^9.13.7",
     "testcontainers": "^10.28.0"
   },
   "devDependencies": {
