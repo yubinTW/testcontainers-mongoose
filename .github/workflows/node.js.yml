@@ -38,7 +38,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node-version: [18.x, 20.x, 22.x, 24.x]
+        node-version: ['22.22.0', '22.x', '24.0.0', '24.x']
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -49,6 +49,7 @@ jobs:
           cache: npm
       - run: npm ci --no-audit
       - run: npm run build
+      - run: npm run test:pack
       - run: npm test
 
   dependency-audit:
@@ -62,7 +63,7 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24.x
-      # Existing vulnerabilities are tracked in #44, #45 and #46.
+      # Existing vulnerabilities are tracked in #45 and #46.
       # Keep audit visible but advisory until the major upgrades are complete.
       - name: Audit runtime dependencies
         continue-on-error: true

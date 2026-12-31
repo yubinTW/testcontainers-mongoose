@@ -46,6 +46,19 @@ describe('test container connection ownership', () => {
     expect(close).not.toHaveBeenCalled()
   })
 
+  it('recognizes the Driver 7 IPv6 endpoint and rejects a different endpoint', async () => {
+    const endpoint = 'mongodb://[::1]:32768'
+    const { connection, collection, close } = fixture(endpoint)
+    expect(getOwnedConnection(connection, endpoint)).toBe(connection)
+    expect(getOwnedConnection(connection, 'mongodb://[::1]:32769')).toBeUndefined()
+    await expect(clearOwnedDatabase(connection, 'mongodb://[::1]:32769')).rejects.toThrow(
+      'no active default Mongoose connection'
+    )
+    await closeOwnedConnection(connection, 'mongodb://[::1]:32769')
+    expect(collection).not.toHaveBeenCalled()
+    expect(close).not.toHaveBeenCalled()
+  })
+
   it('does not redirect a pending clear to a replacement database', async () => {
     const { connection, collection, deleteMany } = fixture()
     const replacement = vi.fn()
