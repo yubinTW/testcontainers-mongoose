@@ -1,19 +1,26 @@
 # Runtime support and quality gates
 
-## Current v4.x compatibility
+## v5.0.0 development (not yet published)
 
-CI validates the latest patch release available for Node.js 18, 20, 22 and 24 on Linux using npm and real MongoDB containers. Node.js 18 and 20 remain in the matrix for existing consumers; this is a compatibility commitment for the current line, not a recommendation to start new projects on those runtimes. Use a maintained Node.js release and trusted disposable test environments.
+- Node.js: `^22.22.0 || ^24.0.0`. CI checks the minimum and latest patch in both lines (Linux). Node.js 18/20 and other Node majors are outside the v5 support policy.
+- Mongoose: 9.x, initially locked to 9.14.2 with MongoDB Node.js Driver 7.10.1 (a transitive dependency of Mongoose, not a new direct dependency).
+- Both upstream packages require Node.js >=20.19.0; the stricter project engine is intentional.
+- Testcontainers 10 and Vitest 3 remain transitional until #45 and #46.
+- The package version is 5.0.0-dev.0 to identify development of breaking changes. This is not a release, tag or npm publication.
 
-No runtime support is removed and no package engine constraint or release version is changed by this CI update. Major dependency updates and remaining npm audit findings are tracked in #44, #45 and #46.
+## Migration from v4
 
-## Proposed v5.0.0 policy (requires maintainer approval)
+The v4 CI matrix covered Node.js 18, 20, 22 and 24 with Mongoose 8. Upgrade the consumer runtime and Mongoose to 9 before adopting v5; consumers that rely on older APIs must remain on v4 with its known security limitations. No new v4 maintenance or security backport commitment is made here.
 
-- Target Node.js 22.22.0 or later in the 22.x line and Node.js 24.x. Recheck the exact minimum against the final dependency versions before release.
-- Consider additional maintained Node.js majors only after the full CI suite validates them.
-- Dropping Node.js 18/20 or introducing incompatible dependency/API changes requires the v5 major release, migration notes, and explicit maintainer approval.
-- Coordinate the proposed Mongoose 9, Testcontainers 12 and Vitest 5 upgrades (#44–#46). These version targets are proposals, not current support claims.
-- Validate supported Mongoose/MongoDB combinations (#37, #40) and package import compatibility (#36) before publishing v5.
-- Existing users can remain on v4 where necessary, with its known dependency security limitations. A security maintenance branch or backport commitment is a separate maintainer decision; this proposal does not promise security fixes for unsupported upstream runtimes.
+Review the [Mongoose 9 migration guide](https://mongoosejs.com/docs/migrating_to_9.html) (middleware no longer uses the next callback, among other breaking changes) and [MongoDB driver upgrade guide](https://www.mongodb.com/docs/drivers/node/current/upgrade/). This helper uses promise-based connect, close and deleteMany and does not use middleware callbacks or the removed driver APIs. Continue using directConnection: true with manual connections; the cleanup ownership guard is unchanged.
+
+Mongoose's [server compatibility table](https://mongoosejs.com/docs/compatibility.html) lists MongoDB 6/7/8/9 for Mongoose 9. Driver 7.10.1 still declares a minimum wire protocol corresponding to MongoDB 4.4; that alone does not establish upstream Mongoose support. The legacy default mongo:4.4.26 is retained and tested for regression only, not recommended or guaranteed for v5. The ownership and CRUD integration regressions also exercise mongo:8.0. Select a supported image explicitly for new tests. The complete server/architecture matrix and new default remain tracked in #40; the dependency/peer dependency model remains tracked in #37.
+
+Native Node ESM/CJS loading of the published-style dist artifact has a pre-existing extensionless-import issue (#36). A packed tarball smoke check verifies the public exports and TypeScript declarations with the current Vite-compatible consumer workflow; it is not a claim of native Node module compatibility. Resolve #36 before releasing v5.
+
+## Security
+
+The locked Mongoose 9.14.2 / Driver 7.10.1 pair addresses the driver advisories tracked by #44 (GHSA-qmhq-mh7j-xr7c, GHSA-77w5-j825-v4qm, GHSA-c5cf-gf4q-92vj). Mongoose 8.24.15 pins Driver ~6.20.0 and cannot receive the necessary fixes within that constraint. The post-upgrade runtime npm audit has no critical or Mongoose/Driver findings, but still reports 2 high and 6 moderate package-level findings. Continue to use disposable trusted test endpoints. Remaining findings and tooling updates are tracked by #45 and #46; rerun audits before release.
 
 ## Local checks
 
@@ -24,15 +31,16 @@ npm run lint
 npm run format:check
 npm run typecheck
 npm run build
+npm run test:pack
 npm test
+npm audit --omit=dev
+npm audit
 ```
 
-The integration tests require Docker. Type checking includes source, tests and Vitest configuration. ESLint 9 and typescript-eslint 8.52.0 are transitional choices to preserve older Node.js compatibility; the former is deprecated and newer typescript-eslint transitive dependencies require Node.js 20+. Revisit both when moving to v5 (coordinate with #46). At the time of this change, the runtime audit remains at 13 package-level findings and the full audit rises from 18 to 24 because six moderate findings are propagated from the existing minimatch advisory through the new development-only lint dependencies. No new high or critical package-level finding was reported. This is not a clean audit.
+The integration tests require Docker. The packed artifact check requires a POSIX shell and tar (as provided by Linux CI). Type checking includes source, tests and Vitest configuration.
 
 ## Recommended GitHub rules (not applied)
 
-For the default branch, require a pull request and the **Quality gate** check from Node.js CI. That check requires lint, formatting, type-check, build and successful real-container tests across the entire Node matrix. Configure review/approval and bypass policy with the maintainer; for a solo maintainer, make sure the review requirement does not prevent legitimate merges.
+Require the **Quality gate** check on pull requests to the default branch. This requires lint, formatting, type-check, build, packed artifact smoke checks and real-container tests across the Node matrix. Configure review and bypass rules with the maintainer.
 
-The separate dependency audit reports runtime and full dependency findings without blocking the quality gate while known major-upgrade issues remain. Once #44–#46 are resolved, evaluate making high/critical audit findings blocking. Security scanning is configured in CodeQL; if GitHub has disabled the workflow for inactivity, a maintainer must re-enable it and verify an actual successful run before making it required.
-
-No ruleset, branch protection, permissions, workflow activation, npm publication or release is changed by this proposal.
+The separate runtime and full dependency audits remain advisory until #45–#46 are resolved; then evaluate making high/critical findings blocking. Verify an actual successful CodeQL run before making it required. No ruleset, permission, workflow activation, npm publication or release is changed by this work.
