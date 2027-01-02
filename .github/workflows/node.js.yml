@@ -53,7 +53,7 @@ jobs:
       - run: npm test
 
   dependency-audit:
-    name: Dependency audit (advisory)
+    name: Security quality gate
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -63,25 +63,25 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24.x
-      # Existing vulnerabilities are tracked in #45 and #46.
-      # Keep audit visible but advisory until the major upgrades are complete.
+      # High and critical findings (including dev dependencies) block the quality gate.
+      # Lower-severity findings remain visible for triage. Audit errors fail closed.
       - name: Audit runtime dependencies
-        continue-on-error: true
         run: npm audit --omit=dev --audit-level=high
       - name: Audit all dependencies
-        continue-on-error: true
+        if: ${{ !cancelled() }}
         run: npm audit --audit-level=high
 
   quality-gate:
     name: Quality gate
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    needs: [quality, build]
+    needs: [quality, build, dependency-audit]
     if: ${{ always() }}
     steps:
-      - name: Require lint, formatting, types, build and all matrix tests
+      - name: Require static checks, all matrix tests and security audit
         env:
           QUALITY_RESULT: ${{ needs.quality.result }}
           BUILD_RESULT: ${{ needs.build.result }}
+          SECURITY_RESULT: ${{ needs.dependency-audit.result }}
         run: |
-          test "$QUALITY_RESULT" = "success" && test "$BUILD_RESULT" = "success"
+          test "$QUALITY_RESULT" = "success" && test "$BUILD_RESULT" = "success" && test "$SECURITY_RESULT" = "success"

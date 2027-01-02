@@ -17,8 +17,19 @@ for (const fn of [factory, helper.connect, helper.clearDatabase, helper.closeDat
   if (typeof fn !== 'function') throw new Error('Missing public package export')
 }
 TS
-cat > "$fixture/vite.config.mts" <<'TS'
-export default { ssr: { noExternal: ['testcontainers-mongoose'] } }
-TS
 ./node_modules/.bin/tsc --noEmit --skipLibCheck --strict --target ESNext --module ESNext --moduleResolution bundler "$fixture/consumer.ts"
-./node_modules/.bin/vite-node --config "$fixture/vite.config.mts" "$fixture/consumer.ts"
+# Use the explicit Vite dependency, not vite-node (no longer provided by Vitest).
+node --input-type=module - "$fixture" <<'JS'
+import { createServer } from 'vite'
+
+const server = await createServer({
+  configFile: false,
+  server: { middlewareMode: true, watch: null, hmr: false },
+  ssr: { noExternal: ['testcontainers-mongoose'] }
+})
+try {
+  await server.ssrLoadModule(`/${process.argv[2]}/consumer.ts`)
+} finally {
+  await server.close()
+}
+JS
