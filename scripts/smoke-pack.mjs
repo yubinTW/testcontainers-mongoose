@@ -12,6 +12,8 @@ const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 
 const EXPECTED_TARBALL_FILES = [
   'README.md',
+  'dist/containerLifecycle.d.ts',
+  'dist/containerLifecycle.js',
   'dist/index.d.ts',
   'dist/index.js',
   'dist/ownedConnection.d.ts',

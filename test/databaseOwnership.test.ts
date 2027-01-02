@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import mongoose, { Schema } from 'mongoose'
-import { MongoDBContainer } from '@testcontainers/mongodb'
+import { MongoDBContainer, type StartedMongoDBContainer } from '@testcontainers/mongodb'
 import { startedMongoTestContainerOf } from '../src/startedMongoTestContainer'
 import * as dbHandler from '../src/testcontainers-mongoose'
 
@@ -21,6 +21,51 @@ describe('database ownership regression tests', () => {
       expect(await Owned.countDocuments()).toBe(0)
     } finally {
       await dbHandler.closeDatabase()
+    }
+    expect(mongoose.connection.readyState).toBe(0)
+  })
+
+  it('cleans up a real container and owned connection after a late initialization failure', async () => {
+    const failure = new Error('simulated failure after real MongoDB connection')
+    const realStart = MongoDBContainer.prototype.start
+    const realConnect = mongoose.connect.bind(mongoose)
+    let started: StartedMongoDBContainer | undefined
+    const startSpy = vi.spyOn(MongoDBContainer.prototype, 'start').mockImplementationOnce(async function (
+      this: MongoDBContainer
+    ) {
+      started = await realStart.call(this)
+      vi.spyOn(started, 'stop')
+      return started
+    })
+    const connectSpy = vi.spyOn(mongoose, 'connect').mockImplementationOnce(async (uri, options) => {
+      await realConnect(uri, options)
+      throw failure
+    })
+
+    try {
+      await expect(dbHandler.connect(image)).rejects.toBe(failure)
+      expect(started).toBeDefined()
+      expect(started?.stop).toHaveBeenCalledOnce()
+      expect(mongoose.connection.readyState).toBe(0)
+      expect(() => dbHandler.getMongodbConnectionString()).toThrow('Test container is not running')
+      await dbHandler.closeDatabase()
+      expect(started?.stop).toHaveBeenCalledOnce()
+    } finally {
+      connectSpy.mockRestore()
+      startSpy.mockRestore()
+      try {
+        await dbHandler.closeDatabase()
+      } finally {
+        if (mongoose.connection.readyState !== 0) await mongoose.disconnect()
+      }
+    }
+
+    // A new startup after successful rollback must still work.
+    await dbHandler.connect(image)
+    try {
+      expect(mongoose.connection.readyState).toBe(1)
+    } finally {
+      await Promise.all([dbHandler.closeDatabase(), dbHandler.closeDatabase()])
     }
     expect(mongoose.connection.readyState).toBe(0)
   })

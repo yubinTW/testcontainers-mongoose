@@ -94,6 +94,9 @@ Get the mongo connection string by `.getUri()`.
 - The cleanup helpers only act on a connected default Mongoose connection using a direct connection to the exact endpoint of the running test container. Use `mongoose.connect(container.getUri(), { directConnection: true })` when connecting manually.
 - `clearDatabase()` rejects if the default connection cannot be verified as belonging to the test container; it clears the registered Mongoose collections in the verified database.
 - `closeDatabase()` closes only a verified default connection and stops the container. It does not drop a database or disconnect unrelated Mongoose connections.
+- Automatic `connect()` owns a single container lifecycle. Concurrent or repeated calls while that lifecycle exists reject; call `closeDatabase()` before connecting again. A failed initialization attempts safe connection cleanup and container stop before reporting the original error.
+- `closeDatabase()` is safe before initialization and on repeated calls. Concurrent teardown calls share one attempt. If container stop fails, teardown rejects and the container remains unavailable for new operations; call `closeDatabase()` again (or the manual handle's `stop()` / `closeDatabase()`) to retry. If connection close fails, container stop is still attempted, and both errors are retained in an `AggregateError` if both operations fail.
+- Manual `stop()` stops only the container; it does not close connections. For concurrent manual `stop()` and `closeDatabase()`, the first teardown request determines whether connection cleanup is attempted. Once stop succeeds, later teardown calls are no-ops.
 - If you use `mongoose.createConnection()` or a separate MongoDB client, manage that connection and its data yourself, then call `stop()` to stop the container.
 
 Example
