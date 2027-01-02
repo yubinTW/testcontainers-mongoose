@@ -32,9 +32,9 @@
     "test:pack": "sh scripts/check-packed.sh"
   },
   "dependencies": {
-    "@testcontainers/mongodb": "^10.28.0",
+    "@testcontainers/mongodb": "^12.2.4",
     "mongoose": "^9.14.2",
-    "testcontainers": "^10.28.0"
+    "testcontainers": "^12.2.4"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",

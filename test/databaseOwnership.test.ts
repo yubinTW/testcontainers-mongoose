@@ -12,6 +12,8 @@ describe('database ownership regression tests', () => {
   it('connects, writes, clears and closes an owned MongoDB 8 database', async () => {
     await dbHandler.connect(image)
     try {
+      const hello = await mongoose.connection.db?.admin().command({ hello: 1 })
+      expect(hello).toMatchObject({ setName: 'rs0', isWritablePrimary: true })
       const Owned = mongoose.model('ModernOwnedRecord', schema)
       await Owned.create({ name: 'remove me' })
       expect(await Owned.countDocuments()).toBe(1)
@@ -27,6 +29,8 @@ describe('database ownership regression tests', () => {
     const container = await startedMongoTestContainerOf(image)
     try {
       await mongoose.connect(container.getUri(), { directConnection: true })
+      const hello = await mongoose.connection.db?.admin().command({ hello: 1 })
+      expect(hello).toMatchObject({ setName: 'rs0', isWritablePrimary: true })
       const Owned = mongoose.model('ModernManualRecord', schema)
       await Owned.create({ name: 'remove me' })
       expect(await Owned.countDocuments()).toBe(1)
