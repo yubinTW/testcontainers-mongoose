@@ -1,6 +1,6 @@
 import { MongoDBContainer, StartedMongoDBContainer } from '@testcontainers/mongodb'
 import mongoose from 'mongoose'
-import { clearOwnedDatabase, closeOwnedConnection } from './ownedConnection'
+import { clearOwnedDatabase, closeOwnedConnection } from './ownedConnection.js'
 
 let mongoContainer: StartedMongoDBContainer | undefined
 

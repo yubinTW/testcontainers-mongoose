@@ -23,6 +23,22 @@ npm i -D testcontainers-mongoose@2.2.2
 
 The main branch is developing v5.0.0 (not yet published). It requires Node.js 22.22.0+ within 22.x or Node.js 24.x and uses Mongoose 9 / MongoDB Node.js Driver 7 and Testcontainers 12. For existing Node.js 18/20 or Mongoose 8 projects, remain on v4.x subject to its known security limitations. See the [runtime support policy and migration notes](docs/support-policy.md). For new tests, explicitly select a supported MongoDB server image with a versioned tag, such as `mongo:8.0` (the Testcontainers MongoDB health check selects the shell based on the image tag); the legacy default is retained pending #40. Development uses Vitest 5 with V8 coverage, and the CI Quality gate includes a blocking high/critical npm dependency audit.
 
+## Module format and supported imports
+
+`testcontainers-mongoose` ships compiled CommonJS (`dist/index.js`) with TypeScript declarations (`dist/index.d.ts`) and an explicit `"exports"` map for `'testcontainers-mongoose'`.
+
+- **ESM** (`.mjs` or `"type": "module"`):
+  - `import * as dbHandler from 'testcontainers-mongoose'`
+  - `import { connect, closeDatabase, clearDatabase, getMongodbConnectionString, startedMongoTestContainerOf } from 'testcontainers-mongoose'`
+  - `import dbHandler from 'testcontainers-mongoose'`
+- **CommonJS** (`.cjs` or `"type": "commonjs"`):
+  - `const dbHandler = require('testcontainers-mongoose')`
+  - `const { connect, closeDatabase, clearDatabase, getMongodbConnectionString, startedMongoTestContainerOf } = require('testcontainers-mongoose')`
+- **TypeScript**:
+  - Supports `moduleResolution` `"nodenext"` / `"node16"`, `"bundler"`, and `"node"`, including type imports such as `import type { StartedMongoTestContainer } from 'testcontainers-mongoose'`.
+
+Internal subpath imports (such as `testcontainers-mongoose/dist/...`) are not part of the public `"exports"` map; always import from `'testcontainers-mongoose'`.
+
 ## Configuration
 
 [Reference](https://github.com/testcontainers/testcontainers-node#configuration)
