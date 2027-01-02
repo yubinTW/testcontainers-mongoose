@@ -5,9 +5,43 @@ import { startedMongoTestContainerOf } from '../src/startedMongoTestContainer'
 import * as dbHandler from '../src/testcontainers-mongoose'
 
 const schema = new Schema({ name: String })
-const image = 'mongo:4.4.26'
+// Run the ownership safety regression against an upstream-supported server.
+const image = 'mongo:8.0'
 
 describe('database ownership regression tests', () => {
+  it('connects, writes, clears and closes an owned MongoDB 8 database', async () => {
+    await dbHandler.connect(image)
+    try {
+      const hello = await mongoose.connection.db?.admin().command({ hello: 1 })
+      expect(hello).toMatchObject({ setName: 'rs0', isWritablePrimary: true })
+      const Owned = mongoose.model('ModernOwnedRecord', schema)
+      await Owned.create({ name: 'remove me' })
+      expect(await Owned.countDocuments()).toBe(1)
+      await dbHandler.clearDatabase()
+      expect(await Owned.countDocuments()).toBe(0)
+    } finally {
+      await dbHandler.closeDatabase()
+    }
+    expect(mongoose.connection.readyState).toBe(0)
+  })
+
+  it('supports manual direct connections to MongoDB 8', async () => {
+    const container = await startedMongoTestContainerOf(image)
+    try {
+      await mongoose.connect(container.getUri(), { directConnection: true })
+      const hello = await mongoose.connection.db?.admin().command({ hello: 1 })
+      expect(hello).toMatchObject({ setName: 'rs0', isWritablePrimary: true })
+      const Owned = mongoose.model('ModernManualRecord', schema)
+      await Owned.create({ name: 'remove me' })
+      expect(await Owned.countDocuments()).toBe(1)
+      await container.clearDatabase()
+      expect(await Owned.countDocuments()).toBe(0)
+    } finally {
+      await container.closeDatabase()
+    }
+    expect(mongoose.connection.readyState).toBe(0)
+  })
+
   it('manual container cannot clear or close an unrelated default connection', async () => {
     const owned = await startedMongoTestContainerOf(image)
     try {

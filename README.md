@@ -21,7 +21,7 @@ npm i -D testcontainers-mongoose@2.2.2
 
 ## Node.js support and development
 
-The v4.x CI matrix targets Node.js 18, 20, 22 and 24. See the [runtime support policy and quality gates](docs/support-policy.md) for current compatibility, proposed v5.0.0 requirements and local checks.
+The main branch is developing v5.0.0 (not yet published). It requires Node.js 22.22.0+ within 22.x or Node.js 24.x and uses Mongoose 9 / MongoDB Node.js Driver 7 and Testcontainers 12. For existing Node.js 18/20 or Mongoose 8 projects, remain on v4.x subject to its known security limitations. See the [runtime support policy and migration notes](docs/support-policy.md). For new tests, explicitly select a supported MongoDB server image with a versioned tag, such as `mongo:8.0` (the Testcontainers MongoDB health check selects the shell based on the image tag); the legacy default is retained pending #40. Development uses Vitest 5 with V8 coverage, and the CI Quality gate includes a blocking high/critical npm dependency audit.
 
 ## Module format and supported imports
 
@@ -64,7 +64,7 @@ import { describe, beforeAll, afterAll, afterEach, it, expect } from 'vitest'
 
 describe('testcontainers-mongoose test', () => {
   beforeAll(async () => {
-    await dbHandler.connect('harbor.yourcompany.com/mongo:4.4.4')
+    await dbHandler.connect('harbor.yourcompany.com/mongo:8.0')
     // ...
   })
   afterAll(async () => {
@@ -106,7 +106,7 @@ import { describe, beforeAll, afterAll, afterEach, it, expect } from 'vitest'
 describe('testcontainers-mongoose test', () => {
   let mongoTestContainer: StartedMongoTestContainer
   beforeAll(async () => {
-    mongoTestContainer = await startedMongoTestContainerOf('harbor.yourcompany.com/mongo:4.4.4')
+    mongoTestContainer = await startedMongoTestContainerOf('harbor.yourcompany.com/mongo:8.0')
     await mongoose.connect(mongoTestContainer.getUri(), { directConnection: true })
   })
   afterAll(async () => {
